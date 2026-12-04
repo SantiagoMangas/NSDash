@@ -189,6 +189,19 @@ export function AthleteFormFields({
         onPhotoPersisted={onPhotoPersisted}
       />
       <div>
+        <label htmlFor={`${idPrefix}-sex`} className={labelClass}>Sexo</label>
+        <select
+          id={`${idPrefix}-sex`}
+          value={form.sex}
+          onChange={(e) => setField("sex", e.target.value as AthleteFormState["sex"])}
+          className={inputClass}
+        >
+          <option value="">Sin especificar</option>
+          <option value="F">Femenino</option>
+          <option value="M">Masculino</option>
+        </select>
+      </div>
+      <div>
         <label htmlFor={`${idPrefix}-team`} className={labelClass}>Equipo</label>
         <select
           id={`${idPrefix}-team`}

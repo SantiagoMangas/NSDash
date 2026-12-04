@@ -92,7 +92,7 @@ export function AtletasListClient() {
       <header className="rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-5 shadow-sm">
         <h1 className="text-xl font-bold text-slate-800">Atletas</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Gestioná el plantel. Usá 💪 o ⚡ para abrir Fuerza o Resistencia con ese atleta.
+          Gestioná el plantel. Usá 💪, ⚡ o 🦘 para abrir Fuerza, Resistencia o Saltos con ese atleta.
         </p>
       </header>
       <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
@@ -129,6 +129,7 @@ export function AtletasListClient() {
         onToast={(type, message) => pushToast(type, message)}
         onOpenFuerza={(id) => router.push(`/fuerza?atleta=${id}`)}
         onOpenResistencia={(id) => router.push(`/resistencia?atleta=${id}`)}
+        onOpenSaltos={(id) => router.push(`/atletas/${id}/saltos`)}
         onOpenFicha={(id) => router.push(`/atletas/${id}`)}
         enableTeamCreate={false}
       />

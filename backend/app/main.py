@@ -28,6 +28,7 @@ from .db import Base, SessionLocal, engine, get_db, get_db_backend_name, log_db_
 from .sqlite_startup_backup import try_backup_sqlite_before_migrations
 from .demo_seed import seed_showcase_data
 from .user_routes import router as user_router
+from .jump_routes import router as jump_router
 from .strength_percentage import (
     apply_exercise_percentage_curves,
     build_percentage_table,
@@ -64,6 +65,7 @@ def get_allowed_origins() -> list[str]:
 
 app = FastAPI()
 app.include_router(user_router)
+app.include_router(jump_router)
 
 UPLOADS_DIR = Path(__file__).resolve().parent / "uploads" / "athlete-photos"
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
@@ -166,6 +168,7 @@ ATHLETE_PROFILE_COLUMNS: dict[str, str] = {
     "goal": "VARCHAR(500)",
     "notes": "TEXT",
     "preferred_speed_test_id": "INTEGER",
+    "sex": "VARCHAR(1)",
 }
 
 ATHLETE_PANEL_COLUMNS: dict[str, str] = {
@@ -776,6 +779,7 @@ def create_athlete(
         email=athlete.email,
         phone=athlete.phone,
         photo_url=athlete.photo_url,
+        sex=athlete.sex,
     )
     if athlete.sport_id is not None:
         sync_legacy_sport_string(db, db_athlete)
@@ -862,6 +866,7 @@ def delete_athlete(
     if not access.can_access_coach_data(user, db_athlete.coach_id):
         raise HTTPException(status_code=403, detail="Access denied")
 
+    db.query(models.JumpLog).filter(models.JumpLog.athlete_id == athlete_id).delete()
     db.query(models.TrainingLog).filter(models.TrainingLog.athlete_id == athlete_id).delete()
     db.query(models.SprintLog).filter(models.SprintLog.athlete_id == athlete_id).delete()
     db.query(models.VamTest).filter(models.VamTest.athlete_id == athlete_id).delete()

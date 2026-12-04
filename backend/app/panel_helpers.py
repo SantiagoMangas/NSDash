@@ -161,6 +161,7 @@ def serialize_athlete(athlete: models.Athlete, db: Session) -> schemas.AthleteRe
         email=athlete.email,
         phone=athlete.phone,
         photo_url=athlete.photo_url,
+        sex=athlete.sex,
     )
 
 

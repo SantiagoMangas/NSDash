@@ -133,6 +133,7 @@ export function TeamPlantelClient({ teamId }: Props) {
         onToast={(type, message) => pushToast(type, message)}
         onOpenFuerza={(id) => router.push(`/fuerza?atleta=${id}`)}
         onOpenResistencia={(id) => router.push(`/resistencia?atleta=${id}`)}
+        onOpenSaltos={(id) => router.push(`/atletas/${id}/saltos`)}
         onOpenFicha={(id) => router.push(`/atletas/${id}`)}
         enableTeamCreate={false}
       />

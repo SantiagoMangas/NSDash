@@ -81,6 +81,12 @@ export default function AthleteFichaPage() {
         >
           ⚡ Ir a Resistencia
         </Link>
+        <Link
+          href={`/atletas/${athleteId}/saltos`}
+          className="px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50"
+        >
+          🦘 Ir a Saltos
+        </Link>
       </div>
 
       <AthleteProfileHeader

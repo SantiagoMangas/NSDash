@@ -103,6 +103,7 @@ class AthleteCreate(BaseModel):
     email: str = Field(..., max_length=255)
     phone: Optional[str] = Field(default=None, max_length=50)
     photo_url: Optional[str] = Field(default=None, max_length=2048)
+    sex: Optional[str] = None
 
     @field_validator("name")
     @classmethod
@@ -144,6 +145,11 @@ class AthleteCreate(BaseModel):
             raise ValueError("El peso corporal debe estar entre 30 y 300 kg")
         return value
 
+    @field_validator("sex")
+    @classmethod
+    def validate_sex(cls, value: Optional[str]) -> Optional[str]:
+        return _validate_athlete_sex(value)
+
 
 class AthleteUpdate(BaseModel):
     name: Optional[str] = None
@@ -160,6 +166,7 @@ class AthleteUpdate(BaseModel):
     email: Optional[str] = Field(default=None, max_length=255)
     phone: Optional[str] = Field(default=None, max_length=50)
     photo_url: Optional[str] = Field(default=None, max_length=2048)
+    sex: Optional[str] = None
 
     @field_validator("name")
     @classmethod
@@ -205,6 +212,11 @@ class AthleteUpdate(BaseModel):
             raise ValueError("El peso corporal debe estar entre 30 y 300 kg")
         return value
 
+    @field_validator("sex")
+    @classmethod
+    def validate_sex(cls, value: Optional[str]) -> Optional[str]:
+        return _validate_athlete_sex(value)
+
 
 class AthleteResponse(BaseModel):
     id: int
@@ -225,6 +237,92 @@ class AthleteResponse(BaseModel):
     email: Optional[str] = None
     phone: Optional[str] = None
     photo_url: Optional[str] = None
+    sex: Optional[str] = None
+
+
+def _validate_athlete_sex(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    stripped = value.strip().upper()
+    if stripped not in {"F", "M"}:
+        raise ValueError('El sexo debe ser "F" o "M"')
+    return stripped
+
+
+JUMP_HEIGHT_CM_MAX = 150.0
+JUMP_BOX_CM_MAX = 150.0
+JUMP_CONTACT_MS_MIN = 20.0
+JUMP_CONTACT_MS_MAX = 2000.0
+
+
+class JumpLogCreate(BaseModel):
+    date: Date
+    jump_type: str
+    height_cm: float
+    box_height_cm: Optional[float] = None
+    contact_time_ms: Optional[float] = None
+
+    @field_validator("jump_type")
+    @classmethod
+    def validate_jump_type(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if normalized not in {"SJ", "CMJ", "ABK", "DJ"}:
+            raise ValueError("jump_type debe ser SJ, CMJ, ABK o DJ")
+        return normalized
+
+    @field_validator("height_cm")
+    @classmethod
+    def validate_height_cm(cls, value: float) -> float:
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError("La altura debe ser mayor a 0")
+        if value > JUMP_HEIGHT_CM_MAX:
+            raise ValueError(f"La altura no puede superar {JUMP_HEIGHT_CM_MAX:g} cm")
+        return value
+
+    @field_validator("box_height_cm")
+    @classmethod
+    def validate_box_height_cm(cls, value: Optional[float]) -> Optional[float]:
+        if value is None:
+            return None
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError("La altura del cajón debe ser mayor a 0")
+        if value > JUMP_BOX_CM_MAX:
+            raise ValueError(f"La altura del cajón no puede superar {JUMP_BOX_CM_MAX:g} cm")
+        return value
+
+    @field_validator("contact_time_ms")
+    @classmethod
+    def validate_contact_time_ms(cls, value: Optional[float]) -> Optional[float]:
+        if value is None:
+            return None
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError("El tiempo de contacto debe ser mayor a 0")
+        if value < JUMP_CONTACT_MS_MIN or value > JUMP_CONTACT_MS_MAX:
+            raise ValueError(
+                f"El tiempo de contacto debe estar entre {JUMP_CONTACT_MS_MIN:g} y {JUMP_CONTACT_MS_MAX:g} ms"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def validate_type_fields(self) -> "JumpLogCreate":
+        dj_fields = (self.box_height_cm, self.contact_time_ms)
+        if self.jump_type == "DJ":
+            if self.box_height_cm is None or self.contact_time_ms is None:
+                raise ValueError("DJ requiere height_cm, box_height_cm y contact_time_ms")
+        elif any(field is not None for field in dj_fields):
+            raise ValueError("SJ, CMJ y ABK no admiten box_height_cm ni contact_time_ms")
+        return self
+
+
+class JumpLogResponse(BaseModel):
+    id: int
+    athlete_id: int
+    date: Date
+    jump_type: str
+    height_cm: float
+    box_height_cm: Optional[float] = None
+    contact_time_ms: Optional[float] = None
+    created_at: datetime
 
 
 class TeamCreate(BaseModel):
@@ -843,7 +941,9 @@ class HiitCortoIntensityResult(BaseModel):
     velocidad_kmh: float
     ritmo_str: str
     trabajo_s: float
+    trabajo_str: str
     pausa_s: float
+    pausa_str: str
 
 
 class HiitCortoCalculateRequest(BaseModel):
@@ -1087,7 +1187,9 @@ class RsaIntensityResult(BaseModel):
     velocidad_kmh: float
     ritmo_str: str
     trabajo_s: float
+    trabajo_str: str
     pausa_s: float
+    pausa_str: str
 
 
 class RsaCalculateRequest(BaseModel):

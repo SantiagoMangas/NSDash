@@ -17,6 +17,7 @@ export type AthleteFormState = {
   goal: string;
   notes: string;
   injuries: string;
+  sex: "" | "F" | "M";
 };
 
 export const emptyAthleteForm = (teamId: number | null = null): AthleteFormState => ({
@@ -34,6 +35,7 @@ export const emptyAthleteForm = (teamId: number | null = null): AthleteFormState
   goal: "",
   notes: "",
   injuries: "",
+  sex: "",
 });
 
 export function athleteToFormState(athlete: Athlete): AthleteFormState {
@@ -53,6 +55,7 @@ export function athleteToFormState(athlete: Athlete): AthleteFormState {
     goal: athlete.goal ?? "",
     notes: athlete.notes ?? "",
     injuries: athlete.injuries ?? "",
+    sex: athlete.sex === "F" || athlete.sex === "M" ? athlete.sex : "",
   };
 }
 
@@ -104,6 +107,7 @@ export function formToCreatePayload(form: AthleteFormState): AthletePayload & { 
     goal: form.goal.trim() || null,
     notes: form.notes.trim() || null,
     injuries: form.injuries.trim() || null,
+    sex: form.sex === "F" || form.sex === "M" ? form.sex : null,
   };
 }
 

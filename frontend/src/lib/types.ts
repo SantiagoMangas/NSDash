@@ -17,6 +17,7 @@ export type Athlete = {
   email?: string | null;
   phone?: string | null;
   photo_url?: string | null;
+  sex?: "F" | "M" | null;
 };
 
 export type Module = "strength" | "resistencia";

@@ -27,6 +27,7 @@ export function AppHeader({ onLogout }: Props) {
   const onInicio = pathname === "/inicio";
   const onFuerza = pathname === "/fuerza";
   const onResistencia = pathname === "/resistencia";
+  const onSaltos = pathname === "/saltos";
   const onAtletas = pathname === "/atletas" || pathname.startsWith("/atletas/");
   const onEquipos = pathname === "/equipos" || pathname.startsWith("/equipos/");
   const onEjercicios = pathname === "/ejercicios" || pathname.startsWith("/ejercicios/");
@@ -55,6 +56,9 @@ export function AppHeader({ onLogout }: Props) {
           </Link>
           <Link href="/resistencia" className={navLinkClass(onResistencia)}>
             ⚡ Resistencia
+          </Link>
+          <Link href="/saltos" className={navLinkClass(onSaltos)}>
+            🦘 Saltos
           </Link>
           <Link href="/atletas" className={navLinkClass(onAtletas)}>
             Atletas

@@ -32,6 +32,7 @@ type Props = {
   onToast: (type: "success" | "error", message: string) => void;
   onOpenFuerza?: (athleteId: number) => void;
   onOpenResistencia?: (athleteId: number) => void;
+  onOpenSaltos?: (athleteId: number) => void;
   onOpenFicha?: (athleteId: number) => void;
   /** Legacy: selección en dashboard monolítico */
   onOpenProfile?: (athleteId: number) => void;
@@ -60,6 +61,7 @@ export function AthletesPanel({
   onToast,
   onOpenFuerza,
   onOpenResistencia,
+  onOpenSaltos,
   onOpenFicha,
   onOpenProfile,
   enableTeamCreate = true,
@@ -317,6 +319,20 @@ export function AthletesPanel({
                         className="p-2 rounded-lg text-base hover:bg-amber-50 transition"
                       >
                         ⚡
+                      </button>
+                    )}
+                    {onOpenSaltos && (
+                      <button
+                        type="button"
+                        title="Abrir en Saltos"
+                        aria-label="Abrir en Saltos"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenSaltos(athlete.id);
+                        }}
+                        className="p-2 rounded-lg text-base hover:bg-emerald-50 transition"
+                      >
+                        🦘
                       </button>
                     )}
                     {onOpenFicha && (

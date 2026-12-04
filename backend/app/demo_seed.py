@@ -8,7 +8,7 @@ y agrega historial que no exista. **No borra** atletas, equipos ni registros.
 Datos reales de Nico: no tocar atletas en PROTECTED_ATHLETE_NAMES ni sus equipos.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from .auth import hash_password
 from .models import (
     Athlete,
     Exercise,
+    JumpLog,
     Position,
     RsaFatigueTest,
     RsaSprintTime,
@@ -47,10 +48,16 @@ SHOWCASE_TEAM_MARKER = "Hockey Primera"
 
 # Historial demo con fechas fijas (idempotente). No usar date.today() para filas de seed.
 DEMO_HISTORY_ANCHOR = date(2025, 9, 25)
+# Evaluaciones de saltos demo (Lucía): fechas fijas ancladas a dic 2026.
+JUMP_HISTORY_ANCHOR = date(2026, 12, 2)
 
 
 def _demo_history_date(days_ago: int) -> date:
     return DEMO_HISTORY_ANCHOR - timedelta(days=days_ago)
+
+
+def _jump_history_date(days_ago: int) -> date:
+    return JUMP_HISTORY_ANCHOR - timedelta(days=days_ago)
 
 # Cargado por Nico en producción/local — no modificar ni reasignar equipo.
 PROTECTED_ATHLETE_NAMES = frozenset({"Máxima Alvarez Vanolli"})
@@ -339,6 +346,22 @@ RESISTENCIA_VAM_TESTS: dict[str, list[tuple[int, str, float, float | None, str]]
     ],
 }
 
+# (días atrás desde JUMP_HISTORY_ANCHOR, SJ cm, CMJ, ABK, altura DJ, cajón cm, contacto ms)
+DEMO_JUMP_SESSIONS: dict[str, list[tuple[int, float, float, float, float, float, float]]] = {
+    "Lucía Fernández": [
+        (63, 26.0, 31.0, 35.0, 27.0, 40.0, 298.0),
+        (56, 26.8, 32.0, 36.0, 28.2, 40.0, 288.0),
+        (49, 27.2, 32.8, 36.8, 29.0, 40.0, 282.0),
+        (42, 26.5, 31.5, 35.5, 27.5, 40.0, 292.0),
+        (35, 27.0, 33.0, 37.2, 28.8, 40.0, 278.0),
+        (28, 28.5, 34.5, 38.5, 30.0, 40.0, 268.0),
+        (21, 27.8, 33.8, 37.8, 29.2, 40.0, 275.0),
+        (14, 29.0, 35.0, 39.5, 31.0, 40.0, 258.0),
+        (7, 28.5, 34.5, 39.0, 30.0, 40.0, 265.0),
+        (0, 30.0, 36.6, 41.0, 32.0, 40.0, 250.0),
+    ],
+}
+
 RESISTENCIA_SPEED_TESTS: dict[str, list[tuple[int, float, float, str]]] = {
     "Lucía Fernández": [
         (50, 30.0, 4.45, "MSS 30m — control"),
@@ -604,6 +627,63 @@ def seed_strength_logs(db: Session, admin_email: str = ADMIN_EMAIL) -> int:
     return created_logs
 
 
+def seed_jump_logs(db: Session, admin_email: str = ADMIN_EMAIL) -> int:
+    """Batería SJ/CMJ/ABK/DJ por fecha (idempotente por atleta, fecha y tipo)."""
+    admin = _get_admin(db, admin_email)
+    created = 0
+    now = datetime.now(timezone.utc)
+
+    for athlete_name, sessions in DEMO_JUMP_SESSIONS.items():
+        if _is_protected_name(athlete_name):
+            continue
+        athlete = (
+            db.query(Athlete)
+            .filter(Athlete.coach_id == admin.id, Athlete.name == athlete_name)
+            .first()
+        )
+        if athlete is None:
+            continue
+
+        for days_ago, sj, cmj, abk, dj_h, box, contact in sessions:
+            log_date = _jump_history_date(days_ago)
+            specs = (
+                ("SJ", sj, None, None),
+                ("CMJ", cmj, None, None),
+                ("ABK", abk, None, None),
+                ("DJ", dj_h, box, contact),
+            )
+            for jump_type, height, box_h, contact_ms in specs:
+                duplicate = (
+                    db.query(JumpLog)
+                    .filter(
+                        JumpLog.athlete_id == athlete.id,
+                        JumpLog.date == log_date,
+                        JumpLog.jump_type == jump_type,
+                    )
+                    .first()
+                )
+                if duplicate:
+                    duplicate.height_cm = height
+                    duplicate.box_height_cm = box_h
+                    duplicate.contact_time_ms = contact_ms
+                    continue
+                db.add(
+                    JumpLog(
+                        athlete_id=athlete.id,
+                        date=log_date,
+                        jump_type=jump_type,
+                        height_cm=height,
+                        box_height_cm=box_h,
+                        contact_time_ms=contact_ms,
+                        created_at=now,
+                    )
+                )
+                created += 1
+
+    db.commit()
+    return created
+
+
 def seed_resistencia_demo_data(
     db: Session, admin_email: str = ADMIN_EMAIL
 ) -> tuple[int, int, int, int]:
@@ -782,6 +862,7 @@ def seed_showcase_data(db: Session, admin_email: str = ADMIN_EMAIL) -> dict[str,
     teams_new = seed_demo_teams(db, admin_email)
     athletes_f = seed_demo_data(db, admin_email)
     res_a, res_vam, res_speed, res_rsa = seed_resistencia_demo_data(db, admin_email)
+    jumps_new = seed_jump_logs(db, admin_email)
     logs_f = seed_strength_logs(db, admin_email)
     teams_linked = assign_demo_teams(db, admin_email)
     positions_linked = link_showcase_sport_positions(db, admin_email)
@@ -793,6 +874,7 @@ def seed_showcase_data(db: Session, admin_email: str = ADMIN_EMAIL) -> dict[str,
         "vam_tests_new": res_vam,
         "speed_tests_new": res_speed,
         "rsa_tests_new": res_rsa,
+        "jump_logs_new": jumps_new,
         "team_assignments_updated": teams_linked,
         "sport_positions_linked": positions_linked,
     }

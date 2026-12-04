@@ -38,5 +38,11 @@ export function parseAthlete(item: unknown): Athlete | null {
     email: optionalString("email"),
     phone: optionalString("phone"),
     photo_url: optionalString("photo_url"),
+    sex:
+      record.sex === "F" || record.sex === "M"
+        ? record.sex
+        : record.sex === null
+          ? null
+          : undefined,
   };
 }

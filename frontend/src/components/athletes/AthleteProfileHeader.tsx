@@ -135,6 +135,12 @@ export function AthleteProfileHeader({
           <dt className="text-xs text-slate-400 uppercase tracking-wide">Peso</dt>
           <dd className="mt-1 font-medium text-slate-800">{display(athlete.body_weight_kg, " kg")}</dd>
         </div>
+        <div>
+          <dt className="text-xs text-slate-400 uppercase tracking-wide">Sexo</dt>
+          <dd className="mt-1 font-medium text-slate-800">
+            {athlete.sex === "F" ? "Femenino" : athlete.sex === "M" ? "Masculino" : "—"}
+          </dd>
+        </div>
         <div className="sm:col-span-2 lg:col-span-3">
           <dt className="text-xs text-slate-400 uppercase tracking-wide">Objetivo</dt>
           <dd className="mt-1 text-slate-700 whitespace-pre-wrap">{display(athlete.goal)}</dd>

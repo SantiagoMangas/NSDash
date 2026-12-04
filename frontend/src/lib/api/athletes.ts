@@ -15,6 +15,7 @@ export type AthletePayload = {
   email?: string | null;
   phone?: string | null;
   photo_url?: string | null;
+  sex?: "F" | "M" | null;
 };
 
 export type AthleteCreatePayload = AthletePayload & {

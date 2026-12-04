@@ -1,6 +1,6 @@
 from .db import Base
 
-from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import relationship
 
 
@@ -69,6 +69,7 @@ class Athlete(Base):
     email = Column(String(255), nullable=True)
     phone = Column(String(50), nullable=True)
     photo_url = Column(String(2048), nullable=True)
+    sex = Column(String(1), nullable=True)
     # Null = usar el SpeedTest más veloz (automático).
     # Sin FK en SQLAlchemy para evitar ciclo athletes ↔ speed_tests; la pertenencia se valida en el endpoint.
     preferred_speed_test_id = Column(Integer, nullable=True)
@@ -194,3 +195,16 @@ class SavedTrainingSession(Base):
     summary = Column(String(512), nullable=False)
     snapshot_json = Column(Text, nullable=False)
     saved_at = Column(DateTime, nullable=True, index=True)
+
+
+class JumpLog(Base):
+    __tablename__ = "jump_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    athlete_id = Column(Integer, ForeignKey("athletes.id"), nullable=False, index=True)
+    date = Column(Date, nullable=False, index=True)
+    jump_type = Column(String(3), nullable=False, index=True)
+    height_cm = Column(Float, nullable=False)
+    box_height_cm = Column(Float, nullable=True)
+    contact_time_ms = Column(Float, nullable=True)
+    created_at = Column(DateTime, nullable=False, server_default=func.now())

@@ -27,6 +27,12 @@ const TILES: Tile[] = [
     emoji: "⚡",
   },
   {
+    href: "/saltos",
+    title: "Saltos",
+    description: "SJ, CMJ, Abalakov y drop jump, con índices IE, IC, RSI y DRI.",
+    emoji: "🦘",
+  },
+  {
     href: "/atletas",
     title: "Atletas",
     description: "Lista, fichas, alta y acceso rápido a cada módulo.",

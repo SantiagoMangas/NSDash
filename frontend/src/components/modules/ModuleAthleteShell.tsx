@@ -17,6 +17,7 @@ type Props = {
   moduleDescription: string;
   children: (ctx: {
     athleteId: number | null;
+    athlete: Athlete | null;
     athleteName: string | null;
     athleteBodyWeightKg: number | null;
     authToken: string | null;
@@ -147,6 +148,7 @@ export function ModuleAthleteShell({
 
       {children({
         athleteId,
+        athlete: athlete ?? null,
         athleteName: athlete?.name ?? null,
         athleteBodyWeightKg: athlete?.body_weight_kg ?? null,
         authToken,
