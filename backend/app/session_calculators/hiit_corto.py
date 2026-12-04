@@ -1,6 +1,13 @@
 from app.vam_calculator import _format_pace_from_kmh
 
 
+def _format_duration_mm_ss(seconds: float) -> str:
+    total = int(round(seconds))
+    minutes = total // 60
+    secs = total % 60
+    return f"{minutes}:{secs:02d}"
+
+
 def _parse_ratio(ratio: str) -> tuple[float, float]:
     parts = ratio.strip().split(":")
     if len(parts) != 2:
@@ -36,11 +43,15 @@ def _calculate_intensity_extreme(
     trabajo_s = ritmo_decimal_min_km * (distancia_m / 1000) * 60
     pausa_s = trabajo_s * (ratio_denominador / ratio_numerador)
 
+    trabajo_s_r = round(trabajo_s, 2)
+    pausa_s_r = round(pausa_s, 2)
     return {
         "velocidad_kmh": round(velocidad_kmh, 2),
         "ritmo_str": _format_pace_from_kmh(velocidad_kmh),
-        "trabajo_s": round(trabajo_s, 2),
-        "pausa_s": round(pausa_s, 2),
+        "trabajo_s": trabajo_s_r,
+        "trabajo_str": _format_duration_mm_ss(trabajo_s_r),
+        "pausa_s": pausa_s_r,
+        "pausa_str": _format_duration_mm_ss(pausa_s_r),
     }
 
 

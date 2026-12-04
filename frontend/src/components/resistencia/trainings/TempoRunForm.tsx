@@ -20,6 +20,7 @@ import {
   parseNumber,
   preventDefaultSubmit,
 } from "./sessionFormUi";
+import { InlineSessionVolumeFooter, sessionVolumeFooterLine } from "./sessionSummaryPrimitives";
 import {
   TempoRunSessionSummaryCard,
   type TempoRunSavedSnapshot,
@@ -54,7 +55,7 @@ const inputCls =
   "w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-60";
 
 /** Altura fija bajo inputs de la fila COD para que no se desplace al activar COD. */
-const codRowHintCls = "mt-1 min-h-[2rem] text-[11px] leading-4";
+const codRowHintCls = "mt-1 text-[11px] leading-4";
 
 /** Metros de trabajo por cada unidad del primer término del ratio (trabajo:pausa). */
 const METERS_PER_RATIO_PART = 100;
@@ -435,9 +436,6 @@ export function TempoRunForm({ athleteId, speedTestTable, onSessionSaved }: Prop
                 COD <span className="text-slate-500">({cod ? "SI" : "NO"})</span>
               </span>
             </label>
-            <p className={`${codRowHintCls} invisible`} aria-hidden="true">
-              —
-            </p>
           </div>
           <TempoField id="tempo-shuttles" label="Shuttles">
             <input
@@ -450,15 +448,12 @@ export function TempoRunForm({ athleteId, speedTestTable, onSessionSaved }: Prop
               disabled={!cod}
               className={inputCls}
             />
-            <p
-              className={`${codRowHintCls} ${cod && distanciaAjustadaPreview ? "text-slate-600" : "invisible"}`}
-              aria-hidden={!cod || !distanciaAjustadaPreview}
-            >
-              Dist. ajustada:{" "}
-              <span className="font-semibold text-slate-900">
-                {distanciaAjustadaPreview ?? "0"} m
-              </span>
-            </p>
+            {cod && distanciaAjustadaPreview ? (
+              <p className={`${codRowHintCls} text-slate-600`}>
+                Dist. ajustada:{" "}
+                <span className="font-semibold text-slate-900">{distanciaAjustadaPreview} m</span>
+              </p>
+            ) : null}
           </TempoField>
           <TempoField id="tempo-series" label="Series">
             <input
@@ -470,9 +465,6 @@ export function TempoRunForm({ athleteId, speedTestTable, onSessionSaved }: Prop
               onChange={(e) => setSeries(e.target.value)}
               className={inputCls}
             />
-            <p className={`${codRowHintCls} invisible`} aria-hidden="true">
-              —
-            </p>
           </TempoField>
           <TempoField id="tempo-bloques" label="Bloques">
             <input
@@ -484,11 +476,19 @@ export function TempoRunForm({ athleteId, speedTestTable, onSessionSaved }: Prop
               onChange={(e) => setBloques(e.target.value)}
               className={inputCls}
             />
-            <p className={`${codRowHintCls} invisible`} aria-hidden="true">
-              —
-            </p>
           </TempoField>
         </div>
+
+        {result ? (
+          <div className="col-span-full">
+            <InlineSessionVolumeFooter>
+              {sessionVolumeFooterLine({
+                volumenSerieM: result.volumen_serie_m,
+                volumenTrabajoM: result.volumen_trabajo_m,
+              })}
+            </InlineSessionVolumeFooter>
+          </div>
+        ) : null}
       </div>
 
       <p className="text-[11px] text-slate-500">

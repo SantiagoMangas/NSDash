@@ -1,16 +1,17 @@
-import type { ReactNode } from "react";
 import type { TempoRunCalculateResponse } from "@/lib/api/sessions";
+import {
+  SavedAlignedColumns,
+  SummaryField,
+  formatSummaryMeters,
+  ritmoLine,
+  sessionVolumeFooterLine,
+  velocityLine,
+} from "./sessionSummaryPrimitives";
 
 export type TempoRunSavedSnapshot = {
   result: TempoRunCalculateResponse;
   ratio: string;
 };
-
-function formatSummaryMeters(meters: number): string {
-  const rounded = Math.round(meters * 100) / 100;
-  const value = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
-  return `${value} m`;
-}
 
 type Props = {
   snapshot: TempoRunSavedSnapshot;
@@ -18,19 +19,9 @@ type Props = {
   showSavedBanner?: boolean;
 };
 
-function SummaryField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-      <div className="mt-0.5 text-xs text-slate-800">{children}</div>
-    </div>
-  );
-}
-
 export function TempoRunSessionSummaryCard({ snapshot, showSavedBanner = true }: Props) {
   const { result: r, ratio } = snapshot;
   const cellCls = "bg-white px-3 py-3 space-y-2.5";
-  const colCls = "min-w-0 bg-white px-3 py-3 space-y-2.5";
 
   return (
     <div className="overflow-hidden rounded-xl border border-indigo-100 bg-white shadow-sm">
@@ -56,64 +47,75 @@ export function TempoRunSessionSummaryCard({ snapshot, showSavedBanner = true }:
       </div>
 
       <div className="grid grid-cols-1 gap-px bg-slate-200 sm:grid-cols-3">
-        <div className={colCls}>
-          <SummaryField label="Serie">
-            <p className="text-sm font-medium text-slate-900">{formatSummaryMeters(r.distancia_m)}</p>
-            <p className="mt-1 text-slate-700">
-              Tiempo Mín {r.min.trabajo_str}
-              <span className="text-slate-500"> ({r.min.trabajo_s.toFixed(2)} s)</span>
-              {" · "}
-              Máx {r.max.trabajo_str}
-              <span className="text-slate-500"> ({r.max.trabajo_s.toFixed(2)} s)</span>
-            </p>
-          </SummaryField>
-          <SummaryField label="Velocidad">
-            <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-          </SummaryField>
-          <SummaryField label="Ritmo">
-            <p>Mín {r.min.ritmo_str}</p>
-          </SummaryField>
-        </div>
-
-        <div className={colCls}>
-          <SummaryField label="Dis. ajustada">
-            <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-900">
-              <span>{formatSummaryMeters(r.distancia_ajustada_m)}</span>
-              {r.cod === "SI" ? (
-                <span className="text-[10px] font-normal text-slate-500">
-                  ({formatSummaryMeters(r.distancia_m)} ÷ ({r.shuttles} + 1))
-                </span>
-              ) : null}
-            </p>
-          </SummaryField>
-          <SummaryField label="Velocidad">
-            <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-          </SummaryField>
-          <SummaryField label="Ritmo">
-            <p>Máx {r.max.ritmo_str}</p>
-          </SummaryField>
-        </div>
-
-        <div className={colCls}>
-          <SummaryField label="Ratio">
-            <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-            <p className="text-slate-600">Pausa {formatSummaryMeters(r.pausa_m)}</p>
-          </SummaryField>
-          <SummaryField label="Tiempo de pausa">
-            <p>
-              Mín {r.min.pausa_str}
-              <span className="text-slate-500"> ({r.min.pausa_s.toFixed(2)} s)</span>
-              {" · "}
-              Máx {r.max.pausa_str}
-              <span className="text-slate-500"> ({r.max.pausa_s.toFixed(2)} s)</span>
-            </p>
-          </SummaryField>
-        </div>
+        <SavedAlignedColumns
+          columns={[
+            {
+              top: (
+                <div>
+                  <p className="text-xs text-slate-800">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Serie</span>{" "}
+                    <span className="text-sm font-medium text-slate-900">{formatSummaryMeters(r.distancia_m)}</span>
+                  </p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    Tiempo Mín {r.min.trabajo_str}
+                    <span className="text-slate-500"> ({r.min.trabajo_s.toFixed(2)} s)</span>
+                    {" · "}
+                    Máx {r.max.trabajo_str}
+                    <span className="text-slate-500"> ({r.max.trabajo_s.toFixed(2)} s)</span>
+                  </p>
+                </div>
+              ),
+              bottom: <SummaryField label="Velocidad">{velocityLine(r.min, r.max)}</SummaryField>,
+            },
+            {
+              top: (
+                <SummaryField label="Dis. ajustada">
+                  <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-900">
+                    <span>{formatSummaryMeters(r.distancia_ajustada_m)}</span>
+                    {r.cod === "SI" ? (
+                      <span className="text-[10px] font-normal text-slate-500">
+                        ({formatSummaryMeters(r.distancia_m)} ÷ ({r.shuttles} + 1))
+                      </span>
+                    ) : null}
+                  </p>
+                </SummaryField>
+              ),
+              bottom: <SummaryField label="Ritmo">{ritmoLine(r.min, r.max)}</SummaryField>,
+            },
+            {
+              top: (
+                <div className="space-y-1 text-xs text-slate-800">
+                  <p>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Ratio</span>{" "}
+                    <span className="text-sm font-medium text-slate-900">{ratio.trim()}</span>
+                  </p>
+                  <p>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Pausa</span>{" "}
+                    {formatSummaryMeters(r.pausa_m)}
+                  </p>
+                </div>
+              ),
+              bottom: (
+                <SummaryField label="Tiempo de pausa">
+                  <p>
+                    Mín {r.min.pausa_str}
+                    <span className="text-slate-500"> ({r.min.pausa_s.toFixed(2)} s)</span>
+                    {" · "}
+                    Máx {r.max.pausa_str}
+                    <span className="text-slate-500"> ({r.max.pausa_s.toFixed(2)} s)</span>
+                  </p>
+                </SummaryField>
+              ),
+            },
+          ]}
+        />
       </div>
 
       <div className={`${cellCls} border-t border-slate-200 text-center text-xs font-medium text-slate-800 !space-y-0`}>
-        {r.series} series × {r.bloques} bloques · Volumen serie {formatSummaryMeters(r.volumen_serie_m)} · Volumen
-        trabajo {formatSummaryMeters(r.volumen_trabajo_m)}
+        {sessionVolumeFooterLine({
+          volumenSerieM: r.volumen_serie_m,
+          volumenTrabajoM: r.volumen_trabajo_m,
+        })}
       </div>
     </div>
   );

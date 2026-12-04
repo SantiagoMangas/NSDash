@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   HiitContinuoCalculateResponse,
   HiitCortoCalculateResponse,
@@ -6,17 +7,48 @@ import type {
 } from "@/lib/api/sessions";
 import {
   HeaderCell,
+  SavedTopColumns,
   SummaryCardShell,
   SummaryField,
+  SummaryRitmoField,
+  SummaryVelocityField,
   formatSummaryMeters,
   pausaLine,
-  summaryColCls,
+  ratioWithMacroContent,
+  sessionVolumeFooterLine,
   trabajoLine,
 } from "./sessionSummaryPrimitives";
+import { distanciaResultLabels } from "./trainingSessionLabels";
 
 function num(request: Record<string, unknown>, key: string): number {
   const v = request[key];
   return typeof v === "number" ? v : Number(v);
+}
+
+function topAlignedIntensity(
+  min: Parameters<typeof pausaLine>[0],
+  max: Parameters<typeof pausaLine>[1],
+  middle: ReactNode,
+  ratio: ReactNode,
+) {
+  return (
+    <SavedTopColumns
+      columns={[
+        <>
+          <SummaryField label="Tiempo de trabajo">{trabajoLine(min, max)}</SummaryField>
+          <SummaryVelocityField min={min} max={max} />
+        </>,
+        <>
+          {middle}
+          <SummaryRitmoField min={min} max={max} />
+        </>,
+        <>
+          {ratio}
+          <SummaryField label="Tiempo de pausa">{pausaLine(min, max)}</SummaryField>
+        </>,
+      ]}
+    />
+  );
 }
 
 export function HiitCortoSessionSummaryCard({
@@ -30,9 +62,8 @@ export function HiitCortoSessionSummaryCard({
 }) {
   const ratio = typeof request.ratio === "string" ? request.ratio : "—";
   const distancia = num(request, "distancia_m");
-  const reps = num(request, "reps");
-  const series = num(request, "series");
   const macro = num(request, "macro_pausa_min");
+  const reps = num(request, "reps");
 
   return (
     <SummaryCardShell
@@ -42,39 +73,25 @@ export function HiitCortoSessionSummaryCard({
           <HeaderCell className="!text-left font-semibold">HIIT Corto</HeaderCell>
           <HeaderCell>{formatSummaryMeters(distancia)}</HeaderCell>
           <HeaderCell>
-            {reps} reps × {series} series
+            <span className="text-slate-400" aria-hidden="true">
+              —
+            </span>
           </HeaderCell>
-          <HeaderCell>Macro {macro} min</HeaderCell>
+          <HeaderCell>
+            <span className="text-slate-400"> </span>
+          </HeaderCell>
         </>
       }
-      body={
-        <>
-          <div className={summaryColCls}>
-            <SummaryField label="Tiempo de trabajo">{trabajoLine(r.min, r.max)}</SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Mín {r.min.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Velocidad">
-              <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Máx {r.max.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Ratio">
-              <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-            </SummaryField>
-            <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>
-          </div>
-        </>
-      }
-      footer={<>Volumen trabajo {formatSummaryMeters(r.volumen_m)}</>}
+      body={topAlignedIntensity(
+        r.min,
+        r.max,
+        null,
+        <SummaryField label="Ratio">{ratioWithMacroContent(ratio, macro)}</SummaryField>,
+      )}
+      footer={sessionVolumeFooterLine({
+        volumenSerieM: distancia * reps,
+        volumenTrabajoM: r.volumen_m,
+      })}
     />
   );
 }
@@ -90,9 +107,8 @@ export function HiitLargoSessionSummaryCard({
 }) {
   const ratio = typeof request.ratio === "string" ? request.ratio : "—";
   const distancia = num(request, "distancia_m");
-  const reps = num(request, "reps");
-  const series = num(request, "series");
   const macro = num(request, "macro_pausa_min");
+  const reps = num(request, "reps");
 
   return (
     <SummaryCardShell
@@ -102,39 +118,25 @@ export function HiitLargoSessionSummaryCard({
           <HeaderCell className="!text-left font-semibold">HIIT Largo</HeaderCell>
           <HeaderCell>{formatSummaryMeters(distancia)}</HeaderCell>
           <HeaderCell>
-            {reps} reps × {series} series
+            <span className="text-slate-400" aria-hidden="true">
+              —
+            </span>
           </HeaderCell>
-          <HeaderCell>Macro {macro} min</HeaderCell>
+          <HeaderCell>
+            <span className="text-slate-400"> </span>
+          </HeaderCell>
         </>
       }
-      body={
-        <>
-          <div className={summaryColCls}>
-            <SummaryField label="Tiempo de trabajo">{trabajoLine(r.min, r.max)}</SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Mín {r.min.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Velocidad">
-              <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Máx {r.max.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Ratio">
-              <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-            </SummaryField>
-            <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>
-          </div>
-        </>
-      }
-      footer={<>Volumen trabajo {formatSummaryMeters(r.volumen_m)}</>}
+      body={topAlignedIntensity(
+        r.min,
+        r.max,
+        null,
+        <SummaryField label="Ratio">{ratioWithMacroContent(ratio, macro)}</SummaryField>,
+      )}
+      footer={sessionVolumeFooterLine({
+        volumenSerieM: distancia * reps,
+        volumenTrabajoM: r.volumen_m,
+      })}
     />
   );
 }
@@ -149,8 +151,6 @@ export function HiitContinuoSessionSummaryCard({
   showSavedBanner?: boolean;
 }) {
   const ratio = typeof request.ratio === "string" ? request.ratio : "—";
-  const serie = num(request, "serie_min");
-  const bloques = num(request, "bloques");
   const macro = num(request, "macro_pausa_min");
   const trabajoLabel =
     request.trabajo_min != null
@@ -166,52 +166,33 @@ export function HiitContinuoSessionSummaryCard({
           <HeaderCell>{r.entrenamiento}</HeaderCell>
           <HeaderCell>{trabajoLabel}</HeaderCell>
           <HeaderCell>
-            Serie {serie} min · {bloques} bloques
+            <span className="text-slate-400" aria-hidden="true">
+              —
+            </span>
           </HeaderCell>
         </>
       }
-      body={
+      body={topAlignedIntensity(
+        r.min,
+        r.max,
         <>
-          <div className={summaryColCls}>
-            <SummaryField label="Trabajo">{trabajoLine(r.min, r.max)}</SummaryField>
-            <SummaryField label="Distancia (calc.)">
-              <p>
-                Mín {formatSummaryMeters(r.min.distancia_m)} · Máx {formatSummaryMeters(r.max.distancia_m)}
-              </p>
-            </SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Mín {r.min.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Z2 (pausa activa)">
-              <p>
-                {r.z2_kmh.toFixed(2)} km/h ({r.z2_ritmo_str})
-              </p>
-              <p className="text-slate-500">
-                {r.z2_pct_min.toFixed(0)}–{r.z2_pct_max.toFixed(0)} % ref.
-              </p>
-            </SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Máx {r.max.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Ratio">
-              <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-              <p className="text-slate-600">Macro pausa {macro} min</p>
-            </SummaryField>
-            <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>
-          </div>
-        </>
-      }
-      footer={<>Volumen trabajo {formatSummaryMeters(r.volumen_trabajo_m)}</>}
+          <SummaryField label={distanciaResultLabels.hiitContinuo}>
+            <p>
+              Mín {formatSummaryMeters(r.min.distancia_m)} · Máx {formatSummaryMeters(r.max.distancia_m)}
+            </p>
+          </SummaryField>
+          <SummaryField label="Z2 (pausa activa)">
+            <p>
+              {r.z2_kmh.toFixed(2)} km/h ({r.z2_ritmo_str}) · {r.z2_pct_min.toFixed(0)}–{r.z2_pct_max.toFixed(0)} % ref.
+            </p>
+          </SummaryField>
+        </>,
+        <SummaryField label="Ratio">{ratioWithMacroContent(ratio, macro)}</SummaryField>,
+      )}
+      footer={sessionVolumeFooterLine({
+        volumenSerieM: r.volumen_serie_m,
+        volumenTrabajoM: r.volumen_trabajo_m,
+      })}
     />
   );
 }
@@ -227,9 +208,6 @@ export function RsaSessionSummaryCard({
 }) {
   const ratio = typeof request.ratio === "string" ? request.ratio : "—";
   const distancia = num(request, "distancia_m");
-  const reps = num(request, "reps");
-  const series = num(request, "series");
-
   return (
     <SummaryCardShell
       showSavedBanner={showSavedBanner}
@@ -239,42 +217,22 @@ export function RsaSessionSummaryCard({
           <HeaderCell>{r.entrenamiento}</HeaderCell>
           <HeaderCell>{formatSummaryMeters(distancia)}</HeaderCell>
           <HeaderCell>
-            {reps} reps × {series} series
+            <span className="text-slate-400" aria-hidden="true">
+              —
+            </span>
           </HeaderCell>
         </>
       }
-      body={
-        <>
-          <div className={summaryColCls}>
-            <SummaryField label="Tiempo de trabajo">{trabajoLine(r.min, r.max)}</SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Mín {r.min.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Velocidad">
-              <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Máx {r.max.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Ratio">
-              <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-            </SummaryField>
-            <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>
-          </div>
-        </>
-      }
-      footer={
-        <>
-          Volumen serie {formatSummaryMeters(r.volumen_serie_m)} · Volumen trabajo {formatSummaryMeters(r.volumen_trabajo_m)}
-        </>
-      }
+      body={topAlignedIntensity(
+        r.min,
+        r.max,
+        null,
+        <SummaryField label="Ratio">{ratioWithMacroContent(ratio, 0)}</SummaryField>,
+      )}
+      footer={sessionVolumeFooterLine({
+        volumenSerieM: r.volumen_serie_m,
+        volumenTrabajoM: r.volumen_trabajo_m,
+      })}
     />
   );
 }

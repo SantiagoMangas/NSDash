@@ -26,6 +26,7 @@ import {
   parseNumber,
   preventDefaultSubmit,
 } from "./sessionFormUi";
+import { InlineSessionVolumeFooter, sessionVolumeFooterLine } from "./sessionSummaryPrimitives";
 import { SavedSessionSummaryCard } from "./SavedSessionSummaryCard";
 
 type Props = {
@@ -251,7 +252,12 @@ export function HiitCortoForm({ athleteId, hiitReferenceTable, onSessionSaved }:
       </div>
 
       {result ? (
-        <p className="text-xs text-slate-600">Volumen trabajo {result.volumen_m} m</p>
+        <InlineSessionVolumeFooter>
+          {sessionVolumeFooterLine({
+            volumenSerieM: parseNumber(distanciaM) * parseNumber(reps),
+            volumenTrabajoM: result.volumen_m,
+          })}
+        </InlineSessionVolumeFooter>
       ) : null}
 
       <SessionFormActions loading={loading} saving={saving} canSave={result !== null} onSave={() => void saveSession()} />

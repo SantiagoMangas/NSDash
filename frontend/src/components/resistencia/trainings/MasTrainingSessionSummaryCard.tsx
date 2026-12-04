@@ -1,13 +1,18 @@
 import type { MasTrainingCalculateResponse } from "@/lib/api/sessions";
 import {
   HeaderCell,
+  SavedAlignedColumns,
   SummaryCardShell,
   SummaryField,
   formatSummaryMeters,
   pausaLine,
-  summaryColCls,
+  ratioWithMacroContent,
+  ritmoLine,
+  sessionVolumeFooterLine,
   trabajoLine,
+  velocityLine,
 } from "./sessionSummaryPrimitives";
+import { distanciaResultLabels } from "./trainingSessionLabels";
 
 export type MasTrainingSavedSnapshot = {
   result: MasTrainingCalculateResponse;
@@ -28,7 +33,6 @@ type Props = {
 
 export function MasTrainingSessionSummaryCard({ snapshot, showSavedBanner = true }: Props) {
   const { result: r, ratio, request } = snapshot;
-  const bloques = num(request, "bloques", 0);
   const macro = num(request, "macro_pausa_min", 0);
   return (
     <SummaryCardShell
@@ -51,44 +55,33 @@ export function MasTrainingSessionSummaryCard({ snapshot, showSavedBanner = true
         </>
       }
       body={
-        <>
-          <div className={summaryColCls}>
-            <SummaryField label="Tiempo de trabajo">{trabajoLine(r.min, r.max)}</SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Mín {r.min.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Mín {r.min.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Distancia por intervalo">
-              <p>
-                Mín {formatSummaryMeters(r.min.distancia_m)} · Máx {formatSummaryMeters(r.max.distancia_m)}
-              </p>
-            </SummaryField>
-            <SummaryField label="Velocidad">
-              <p>Máx {r.max.velocidad_kmh.toFixed(2)} km/h</p>
-            </SummaryField>
-            <SummaryField label="Ritmo">
-              <p>Máx {r.max.ritmo_str}</p>
-            </SummaryField>
-          </div>
-          <div className={summaryColCls}>
-            <SummaryField label="Ratio">
-              <p className="text-sm font-medium text-slate-900">{ratio.trim()}</p>
-              {macro > 0 ? <p className="text-slate-600">Macro pausa {macro} min</p> : null}
-            </SummaryField>
-            <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>
-          </div>
-        </>
+        <SavedAlignedColumns
+          columns={[
+            {
+              top: <SummaryField label="Tiempo de trabajo">{trabajoLine(r.min, r.max)}</SummaryField>,
+              bottom: <SummaryField label="Velocidad">{velocityLine(r.min, r.max)}</SummaryField>,
+            },
+            {
+              top: (
+                <SummaryField label={distanciaResultLabels.masTraining}>
+                  <p>
+                    Mín {formatSummaryMeters(r.min.distancia_m)} · Máx {formatSummaryMeters(r.max.distancia_m)}
+                  </p>
+                </SummaryField>
+              ),
+              bottom: <SummaryField label="Ritmo">{ritmoLine(r.min, r.max)}</SummaryField>,
+            },
+            {
+              top: <SummaryField label="Ratio">{ratioWithMacroContent(ratio, macro)}</SummaryField>,
+              bottom: <SummaryField label="Tiempo de pausa">{pausaLine(r.min, r.max)}</SummaryField>,
+            },
+          ]}
+        />
       }
-      footer={
-        <>
-          Serie {r.serie_min} min{bloques > 0 ? ` · ${bloques} bloques` : ""} · Volumen trabajo{" "}
-          {formatSummaryMeters(r.max.volumen_trabajo_m)}
-        </>
-      }
+      footer={sessionVolumeFooterLine({
+        volumenSerieM: r.max.volumen_serie_m,
+        volumenTrabajoM: r.max.volumen_trabajo_m,
+      })}
     />
   );
 }

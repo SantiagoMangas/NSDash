@@ -29,6 +29,8 @@ import {
   parseNumber,
   preventDefaultSubmit,
 } from "./sessionFormUi";
+import { InlineSessionVolumeFooter, sessionVolumeFooterLine } from "./sessionSummaryPrimitives";
+import { distanciaResultLabels } from "./trainingSessionLabels";
 import { SavedSessionSummaryCard } from "./SavedSessionSummaryCard";
 
 type Props = {
@@ -312,13 +314,22 @@ export function HiitContinuoForm({ athleteId, hiitReferenceTable, onSessionSaved
           />
         </CompactField>
 
-        {result ? <InlineMinMaxTrabajoPausa min={result.min} max={result.max} /> : null}
+        {result ? (
+          <InlineMinMaxTrabajoPausa
+            min={result.min}
+            max={result.max}
+            distanciaLabel={distanciaResultLabels.hiitContinuo}
+          />
+        ) : null}
       </div>
 
       {result ? (
-        <p className="text-xs text-slate-600">
-          Volumen trabajo {result.volumen_trabajo_m.toFixed(2)} m
-        </p>
+        <InlineSessionVolumeFooter>
+          {sessionVolumeFooterLine({
+            volumenSerieM: result.volumen_serie_m,
+            volumenTrabajoM: result.volumen_trabajo_m,
+          })}
+        </InlineSessionVolumeFooter>
       ) : null}
 
       <SessionFormActions loading={loading} saving={saving} canSave={result !== null} onSave={() => void saveSession()} />

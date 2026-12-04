@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
+import { formatDurationMmSs, formatSummaryMeters } from "./sessionSummaryPrimitives";
 
 export const SOURCE_LABELS: Record<string, string> = {
   "30_15": "30-15 IFT",
@@ -82,6 +83,7 @@ type MinMaxPair = {
   trabajo_str?: string;
   pausa_s?: number;
   pausa_str?: string;
+  distancia_m?: number;
 };
 
 export function InlineMinMaxVelocityRitmo({ min, max }: { min: MinMaxPair; max: MinMaxPair }) {
@@ -111,46 +113,85 @@ export function InlineMinMaxVelocityRitmo({ min, max }: { min: MinMaxPair; max: 
   );
 }
 
-export function InlineMinMaxTrabajoPausa({ min, max }: { min: MinMaxPair; max: MinMaxPair }) {
-  const trabajoMin = min.trabajo_str ?? (min.trabajo_s != null ? `${min.trabajo_s.toFixed(2)} s` : "—");
-  const trabajoMax = max.trabajo_str ?? (max.trabajo_s != null ? `${max.trabajo_s.toFixed(2)} s` : "—");
-  const pausaMin = min.pausa_str ?? (min.pausa_s != null ? `${min.pausa_s.toFixed(2)} s` : "—");
-  const pausaMax = max.pausa_str ?? (max.pausa_s != null ? `${max.pausa_s.toFixed(2)} s` : "—");
+function durationLabel(str: string | undefined, seconds: number | undefined): string {
+  if (seconds == null) return "—";
+  return str ?? formatDurationMmSs(seconds);
+}
+
+export function InlineMinMaxTrabajoPausa({
+  min,
+  max,
+  distanciaLabel,
+  trabajoColumnLabel = "Trabajo",
+  pausaColumnLabel = "Pausa",
+}: {
+  min: MinMaxPair;
+  max: MinMaxPair;
+  /** Etiqueta propia por calculadora (p. ej. HIIT Continuo vs MAS Training). Sin label, no se muestra columna. */
+  distanciaLabel?: string;
+  trabajoColumnLabel?: string;
+  pausaColumnLabel?: string;
+}) {
+  const showDistancia =
+    distanciaLabel != null && (min.distancia_m != null || max.distancia_m != null);
 
   return (
-    <div className="col-span-full grid gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div
+      className={`col-span-full grid gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 ${
+        "sm:grid-cols-2 lg:grid-cols-4"
+      }`}
+    >
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Trabajo</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">{trabajoColumnLabel}</p>
         <p className="text-xs text-slate-800">
-          <span className="text-slate-500">Mín</span> {trabajoMin}
-          {min.trabajo_s != null && min.trabajo_str ? (
+          <span className="text-slate-500">Mín</span> {durationLabel(min.trabajo_str, min.trabajo_s)}
+          {min.trabajo_s != null ? (
             <span className="text-slate-500"> ({min.trabajo_s.toFixed(2)} s)</span>
           ) : null}
         </p>
         <p className="text-xs text-slate-800">
-          <span className="text-slate-500">Máx</span> {trabajoMax}
-          {max.trabajo_s != null && max.trabajo_str ? (
+          <span className="text-slate-500">Máx</span> {durationLabel(max.trabajo_str, max.trabajo_s)}
+          {max.trabajo_s != null ? (
             <span className="text-slate-500"> ({max.trabajo_s.toFixed(2)} s)</span>
           ) : null}
         </p>
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Pausa</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">{pausaColumnLabel}</p>
         <p className="text-xs text-slate-800">
-          <span className="text-slate-500">Mín</span> {pausaMin}
-          {min.pausa_s != null && min.pausa_str ? (
+          <span className="text-slate-500">Mín</span> {durationLabel(min.pausa_str, min.pausa_s)}
+          {min.pausa_s != null ? (
             <span className="text-slate-500"> ({min.pausa_s.toFixed(2)} s)</span>
           ) : null}
         </p>
         <p className="text-xs text-slate-800">
-          <span className="text-slate-500">Máx</span> {pausaMax}
-          {max.pausa_s != null && max.pausa_str ? (
+          <span className="text-slate-500">Máx</span> {durationLabel(max.pausa_str, max.pausa_s)}
+          {max.pausa_s != null ? (
             <span className="text-slate-500"> ({max.pausa_s.toFixed(2)} s)</span>
           ) : null}
         </p>
       </div>
-      <div className="hidden min-w-0 lg:block" aria-hidden="true" />
-      <div className="hidden min-w-0 lg:block" aria-hidden="true" />
+      {showDistancia ? (
+        <>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">{distanciaLabel}</p>
+            <p className="text-xs text-slate-800">
+              <span className="text-slate-500">Mín</span>{" "}
+              {min.distancia_m != null ? formatSummaryMeters(min.distancia_m) : "—"}
+            </p>
+            <p className="text-xs text-slate-800">
+              <span className="text-slate-500">Máx</span>{" "}
+              {max.distancia_m != null ? formatSummaryMeters(max.distancia_m) : "—"}
+            </p>
+          </div>
+          <div className="hidden min-w-0 lg:block" aria-hidden="true" />
+        </>
+      ) : (
+        <>
+          <div className="hidden min-w-0 lg:block" aria-hidden="true" />
+          <div className="hidden min-w-0 lg:block" aria-hidden="true" />
+        </>
+      )}
     </div>
   );
 }

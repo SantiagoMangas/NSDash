@@ -27,6 +27,8 @@ import {
   parseNumber,
   preventDefaultSubmit,
 } from "./sessionFormUi";
+import { InlineSessionVolumeFooter, sessionVolumeFooterLine } from "./sessionSummaryPrimitives";
+import { distanciaResultLabels } from "./trainingSessionLabels";
 import {
   MasTrainingSessionSummaryCard,
   type MasTrainingSavedSnapshot,
@@ -251,7 +253,13 @@ export function MasTrainingForm({ athleteId, masReferenceTable, onSessionSaved }
           />
         </CompactField>
 
-        {result ? <InlineMinMaxTrabajoPausa min={result.min} max={result.max} /> : null}
+        {result ? (
+          <InlineMinMaxTrabajoPausa
+            min={result.min}
+            max={result.max}
+            distanciaLabel={distanciaResultLabels.masTraining}
+          />
+        ) : null}
 
         <div className="col-span-full grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-0">
@@ -296,6 +304,15 @@ export function MasTrainingForm({ athleteId, masReferenceTable, onSessionSaved }
           </CompactField>
         </div>
       </div>
+
+      {result ? (
+        <InlineSessionVolumeFooter>
+          {sessionVolumeFooterLine({
+            volumenSerieM: result.max.volumen_serie_m,
+            volumenTrabajoM: result.max.volumen_trabajo_m,
+          })}
+        </InlineSessionVolumeFooter>
+      ) : null}
 
       <p className="text-[11px] text-slate-500">
         COD: cambio de dirección. En MAS Training, cada shuttle resta tiempo de trabajo (menos metros cubiertos).

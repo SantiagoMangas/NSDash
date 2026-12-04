@@ -59,8 +59,22 @@ export type HiitCortoCalculateRequest = {
 };
 
 export type HiitCortoCalculateResponse = {
-  min: { velocidad_kmh: number; ritmo_str: string; trabajo_s: number; pausa_s: number };
-  max: { velocidad_kmh: number; ritmo_str: string; trabajo_s: number; pausa_s: number };
+  min: {
+    velocidad_kmh: number;
+    ritmo_str: string;
+    trabajo_s: number;
+    trabajo_str: string;
+    pausa_s: number;
+    pausa_str: string;
+  };
+  max: {
+    velocidad_kmh: number;
+    ritmo_str: string;
+    trabajo_s: number;
+    trabajo_str: string;
+    pausa_s: number;
+    pausa_str: string;
+  };
   volumen_m: number;
   densidad_min: number;
 };
@@ -355,8 +369,22 @@ export type RsaCalculateRequest = {
 
 export type RsaCalculateResponse = {
   entrenamiento: string;
-  min: { velocidad_kmh: number; ritmo_str: string; trabajo_s: number; pausa_s: number };
-  max: { velocidad_kmh: number; ritmo_str: string; trabajo_s: number; pausa_s: number };
+  min: {
+    velocidad_kmh: number;
+    ritmo_str: string;
+    trabajo_s: number;
+    trabajo_str: string;
+    pausa_s: number;
+    pausa_str: string;
+  };
+  max: {
+    velocidad_kmh: number;
+    ritmo_str: string;
+    trabajo_s: number;
+    trabajo_str: string;
+    pausa_s: number;
+    pausa_str: string;
+  };
   volumen_serie_m: number;
   volumen_trabajo_m: number;
 };

@@ -26,6 +26,7 @@ import {
   parseNumber,
   preventDefaultSubmit,
 } from "./sessionFormUi";
+import { InlineSessionVolumeFooter, sessionVolumeFooterLine } from "./sessionSummaryPrimitives";
 import { SavedSessionSummaryCard } from "./SavedSessionSummaryCard";
 
 type Props = {
@@ -248,9 +249,12 @@ export function RsaSessionForm({ athleteId, speedTestTable, onSessionSaved }: Pr
       </div>
 
       {result ? (
-        <p className="text-xs text-slate-600">
-          Volumen trabajo {result.volumen_trabajo_m} m
-        </p>
+        <InlineSessionVolumeFooter>
+          {sessionVolumeFooterLine({
+            volumenSerieM: result.volumen_serie_m,
+            volumenTrabajoM: result.volumen_trabajo_m,
+          })}
+        </InlineSessionVolumeFooter>
       ) : null}
 
       <SessionFormActions loading={loading} saving={saving} canSave={result !== null} onSave={() => void saveSession()} />
