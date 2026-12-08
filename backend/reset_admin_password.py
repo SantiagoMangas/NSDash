@@ -1,3 +1,7 @@
+"""Actualiza la contraseña de admin@ns.com. Sale de ADMIN_INITIAL_PASSWORD o de la terminal."""
+
+import getpass
+import os
 import sys
 
 from app.auth import hash_password
@@ -24,5 +28,22 @@ def reset_admin_password(email: str, new_password: str) -> int:
         db.close()
 
 
+def _read_password() -> str:
+    password = os.getenv("ADMIN_INITIAL_PASSWORD", "").strip()
+    if password:
+        return password
+    try:
+        password = getpass.getpass("Nueva contraseña para admin@ns.com: ").strip()
+    except (EOFError, KeyboardInterrupt):
+        password = ""
+    if not password:
+        print(
+            "Falta la contraseña. Definí ADMIN_INITIAL_PASSWORD o ingresala por terminal.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    return password
+
+
 if __name__ == "__main__":
-    sys.exit(reset_admin_password("admin@ns.com", "1234"))
+    sys.exit(reset_admin_password("admin@ns.com", _read_password()))

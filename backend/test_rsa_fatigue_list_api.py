@@ -1,7 +1,5 @@
 """RSA list/detail API incluye distancia, pausa y tiempos."""
 
-import os
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -22,7 +20,9 @@ def client():
 
 @pytest.fixture
 def auth_headers(client: TestClient):
-    password = os.environ.get("ADMIN_INITIAL_PASSWORD", "1234")
+    from conftest import TEST_ADMIN_PASSWORD
+
+    password = TEST_ADMIN_PASSWORD
     res = client.post(
         "/auth/login",
         json={"email": "admin@ns.com", "password": password},

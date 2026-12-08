@@ -5,7 +5,6 @@ QA: persistencia de sesiones, snapshot coherente y orden del historial.
 from __future__ import annotations
 
 import json
-import os
 from datetime import date
 
 import pytest
@@ -38,7 +37,9 @@ def client() -> TestClient:
 
 
 def _login(client: TestClient) -> dict[str, str]:
-    password = os.environ.get("ADMIN_INITIAL_PASSWORD", "1234")
+    from conftest import TEST_ADMIN_PASSWORD
+
+    password = TEST_ADMIN_PASSWORD
     response = client.post("/auth/login", json={"email": "admin@ns.com", "password": password})
     assert response.status_code == 200, response.text
     token = response.json()["access_token"]

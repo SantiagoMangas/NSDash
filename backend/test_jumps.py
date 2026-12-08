@@ -175,7 +175,9 @@ def test_compare_team_endpoint_one_and_three():
     created_athletes: list[int] = []
     team_id = None
     with TestClient(app) as client:
-        login = client.post("/auth/login", json={"email": "admin@ns.com", "password": "1234"})
+        from conftest import TEST_ADMIN_PASSWORD
+
+        login = client.post("/auth/login", json={"email": "admin@ns.com", "password": TEST_ADMIN_PASSWORD})
         assert login.status_code == 200, login.text
         headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
         try:

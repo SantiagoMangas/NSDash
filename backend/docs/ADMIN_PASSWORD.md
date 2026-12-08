@@ -20,9 +20,6 @@ Alternativa en servidor (SQLite en Railway): ejecutá localmente `python reset_a
 
 Copiá `backend/.env.example` a `backend/.env` (no commitear) y definí:
 
-```
-ADMIN_INITIAL_PASSWORD=tu-clave-local-min-8
-SECRET_KEY=dev-secret-local
-```
+Definí `ADMIN_INITIAL_PASSWORD` y `SECRET_KEY` en ese archivo. No dejes una contraseña escrita en el repositorio.
 
-Si tu DB local ya existía con la contraseña antigua `1234`, actualizala desde **Perfil** o con `python reset_admin_password.py`.
+Si la base local se creó con una contraseña vieja, cambiala desde **Perfil** o con `python reset_admin_password.py` (lee `ADMIN_INITIAL_PASSWORD` o la pide por terminal).
