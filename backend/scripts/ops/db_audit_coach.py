@@ -1,4 +1,4 @@
-"""Resumen DB del coach demo (sin borrar nada). PYTHONPATH=. python scripts/db_audit_coach.py"""
+"""Resumen DB del coach demo (sin borrar nada). PYTHONPATH=. python scripts/ops/db_audit_coach.py"""
 
 import json
 

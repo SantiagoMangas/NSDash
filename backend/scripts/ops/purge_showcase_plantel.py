@@ -1,7 +1,7 @@
 """Elimina el plantel demo del seed (atletas showcase, equipos demo vacíos y ejercicios de prueba).
 
 Uso (desde backend/):
-  PYTHONPATH=. python scripts/purge_showcase_plantel.py
+  PYTHONPATH=. python scripts/ops/purge_showcase_plantel.py
 """
 
 from __future__ import annotations

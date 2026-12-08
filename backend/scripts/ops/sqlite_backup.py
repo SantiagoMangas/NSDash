@@ -1,7 +1,7 @@
 """Copia de seguridad manual de la SQLite de NSDash.
 
 Uso (desde backend/):
-  python scripts/sqlite_backup.py
+  python scripts/ops/sqlite_backup.py
 
 Ver docs/BACKUP.md (Railway: el backup fiable es el automático al arrancar el API).
 """
@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+_BACKEND_ROOT = Path(__file__).resolve().parents[2]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 

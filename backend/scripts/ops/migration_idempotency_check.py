@@ -5,7 +5,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-backend = Path(__file__).resolve().parents[1]
+backend = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(backend))
 os.environ.setdefault("DATABASE_PATH", "")
 

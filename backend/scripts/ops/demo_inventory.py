@@ -1,4 +1,4 @@
-"""Inventario del plantel demo. Uso: PYTHONPATH=. python scripts/demo_inventory.py"""
+"""Inventario del plantel demo. Uso: PYTHONPATH=. python scripts/ops/demo_inventory.py"""
 
 import json
 

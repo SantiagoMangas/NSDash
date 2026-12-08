@@ -16,12 +16,12 @@ Variables:
 | `SQLITE_BACKUP_DIR` | Opcional. Carpeta de copias; por defecto, el directorio de `DATABASE_PATH`. |
 | `SQLITE_BACKUP_RETENTION` | Opcional. Cuántos backups timestamped conservar (default `5`). |
 
-## Script manual (`scripts/sqlite_backup.py`)
+## Script manual (`scripts/ops/sqlite_backup.py`)
 
 Desde `backend/`:
 
 ```bash
-python scripts/sqlite_backup.py
+python scripts/ops/sqlite_backup.py
 ```
 
 Útil en local o cuando el proceso que escribe la DB es tu máquina y `DATABASE_PATH` apunta al archivo real.
@@ -30,7 +30,7 @@ python scripts/sqlite_backup.py
 
 `railway run` ejecuta el comando **en tu PC** (o CI), inyectando las **variables de entorno** del proyecto Railway. **No** corre dentro del contenedor desplegado ni monta el volume de producción.
 
-Por eso un `railway run python scripts/sqlite_backup.py` con `DATABASE_PATH=/data/database.db` en Windows/macOS **no** copia el `.db` que usa el API en el volume: esa ruta no existe localmente (o apunta a otra cosa).
+Por eso un `railway run python scripts/ops/sqlite_backup.py` con `DATABASE_PATH=/data/database.db` en Windows/macOS **no** copia el `.db` que usa el API en el volume: esa ruta no existe localmente (o apunta a otra cosa).
 
 Para copias en el volume de producción:
 

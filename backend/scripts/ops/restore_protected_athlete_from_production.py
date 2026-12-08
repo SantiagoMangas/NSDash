@@ -1,7 +1,7 @@
 """Restaura atletas protegidos desde producción (ficha + logs de fuerza).
 
 Uso (desde backend/):
-  PYTHONPATH=. python scripts/restore_protected_athlete_from_production.py
+  PYTHONPATH=. python scripts/ops/restore_protected_athlete_from_production.py
 
 Requiere API_URL (default Railway) y credenciales admin en demo_seed.
 """

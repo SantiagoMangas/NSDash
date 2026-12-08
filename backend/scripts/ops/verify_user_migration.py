@@ -1,9 +1,9 @@
 """Verifica migración idempotente sobre una COPIA de la SQLite (no toca la original).
 
 Uso:
-  python scripts/sqlite_backup.py
+  python scripts/ops/sqlite_backup.py
   copy app\\database.db app\\database.migration-test.db
-  python scripts/verify_user_migration.py --db app/database.migration-test.db
+  python scripts/ops/verify_user_migration.py --db app/database.migration-test.db
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
 
 # Importar lógica de migración sin levantar FastAPI completo
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app import access, models  # noqa: E402
 from app.db import Base  # noqa: E402
