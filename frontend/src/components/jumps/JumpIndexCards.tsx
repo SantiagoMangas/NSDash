@@ -46,7 +46,8 @@ function shortBadgeLabel(category: string | null): string | null {
   return null;
 }
 
-function formatPercent(value: number): string {
+function formatPercent(value: number | null | undefined): string {
+  if (typeof value !== "number" || Number.isNaN(value)) return "—";
   return value.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
@@ -62,8 +63,9 @@ function formatMs(value: number): string {
   return value.toLocaleString("es-AR", { maximumFractionDigits: 0 });
 }
 
-function missingText(index: JumpIndex): string {
-  const items = index.missing.length > 0 ? index.missing : ["dato"];
+function missingText(index: JumpIndex | null | undefined): string {
+  const missing = index && Array.isArray(index.missing) ? index.missing : [];
+  const items = missing.length > 0 ? missing : ["dato"];
   return `Falta registrar: ${items.join(", ")}`;
 }
 
@@ -199,10 +201,10 @@ export function JumpIndexCards({ athleteId, refreshKey }: { athleteId: number; r
   const abk = indices?.abk?.height_cm;
   const dj = indices?.dj;
 
-  const ieReady = indices != null && indices.ie.value !== null;
-  const icReady = indices != null && indices.ic.value !== null;
-  const rsiReady = indices != null && indices.rsi.value !== null && dj != null;
-  const driReady = indices != null && indices.dri.value !== null && dj != null;
+  const ieReady = typeof indices?.ie?.value === "number";
+  const icReady = typeof indices?.ic?.value === "number";
+  const rsiReady = typeof indices?.rsi?.value === "number" && dj != null;
+  const driReady = typeof indices?.dri?.value === "number" && dj != null;
 
   const boxAside =
     dj?.box_height_cm != null ? `Cajón ${formatCm(dj.box_height_cm)} cm` : undefined;
@@ -223,7 +225,7 @@ export function JumpIndexCards({ athleteId, refreshKey }: { athleteId: number; r
             missingMessage={missingText(indices.ie)}
             columns={["Índice (%)", "SJ (cm)", "CMJ (cm)"]}
             values={[
-              formatPercent(indices.ie.value as number),
+              formatPercent(indices.ie?.value),
               sj != null ? formatCm(sj) : "—",
               cmj != null ? formatCm(cmj) : "—",
             ]}
@@ -241,7 +243,7 @@ export function JumpIndexCards({ athleteId, refreshKey }: { athleteId: number; r
             missingMessage={missingText(indices.ic)}
             columns={["Índice (%)", "CMJ (cm)", "ABK (cm)"]}
             values={[
-              formatPercent(indices.ic.value as number),
+              formatPercent(indices.ic?.value),
               cmj != null ? formatCm(cmj) : "—",
               abk != null ? formatCm(abk) : "—",
             ]}
