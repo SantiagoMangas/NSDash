@@ -37,7 +37,7 @@ export function formatSecondsToPace(seconds: number): string {
     return "0:00";
   }
   const minutes = Math.floor(seconds / 60);
-  let remaining = Math.round(seconds - minutes * 60);
+  const remaining = Math.round(seconds - minutes * 60);
   if (remaining === 60) {
     return `${minutes + 1}:00`;
   }
@@ -84,7 +84,7 @@ export function formatMpmDecimal(value: number): string {
     return "0:00";
   }
   const minutes = Math.floor(value);
-  let seconds = Math.round((value - minutes) * 60);
+  const seconds = Math.round((value - minutes) * 60);
   if (seconds === 60) {
     return `${minutes + 1}:00`;
   }

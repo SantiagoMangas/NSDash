@@ -1,4 +1,4 @@
-import { del, get, patch, post } from "@/lib/api/client";
+import { get, patch, post } from "@/lib/api/client";
 
 export type UserMe = {
   id: number;

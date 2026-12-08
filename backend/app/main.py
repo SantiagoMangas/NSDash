@@ -1668,7 +1668,6 @@ def convert_units(value: float, from_unit: str) -> dict[str, float | str]:
         "mpm_str": mpm_str,
         "ms": round(ms, 2),
     }
-    return max(tests, key=lambda test: (test.vam_kmh, test.date))
 
 
 @app.get("/vam-tests/{test_id}", response_model=schemas.VamTestResponse)
